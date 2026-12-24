@@ -9,10 +9,10 @@
 
 ## Free vs Pro Features
 - **Free (100% Offline)**: WCAG 2.2 AA text contrast audit (4.5:1 / 3.0:1), 135% DE/JA overflow stress preview & restore, SC 2.5.8 target size (<24x24px) check, 1-click layer locate, single-layer AA color auto-fix, and sample CSV export.
-- **Pro Upgrade ($19/mo or $49 Toolkit via Creem)**:
+- **Pro Upgrade ($69 one-time, Commercial Agency License via Creem)**:
   - Batch Auto-Fix All failing layers & clipped fixed-width boxes + full UTF-8 BOM CSV & printable EU EAA PDF compliance export.
-  - Direct Creem Pro Checkout: [https://www.creem.io/product/prod_4dHUsHsq5H4NTXwuCHl3T4](https://www.creem.io/product/prod_4dHUsHsq5H4NTXwuCHl3T4)
-  - Pro Toolkit Hub: [https://tryouraitools.com/kit/](https://tryouraitools.com/kit/)
+  - Direct Creem Pro Checkout (`FG1`, `$69.00` one-time): [https://www.creem.io/product/prod_4dHUsHsq5H4NTXwuCHl3T4](https://www.creem.io/product/prod_4dHUsHsq5H4NTXwuCHl3T4)
+  - Pro License Claim Portal: [https://tryouraitools.com/kit/](https://tryouraitools.com/kit/)
 
 ## Support & Privacy
 - Runs 100% offline with zero telemetry and zero external API calls (`networkAccess.allowedDomains = ["none"]`).

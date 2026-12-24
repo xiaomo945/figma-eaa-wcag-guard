@@ -24,7 +24,7 @@ Prepare your Figma frames for the European Accessibility Act (EAA) and European/
 - **WCAG 2.2 SC 2.5.8 Target Size Check**: Flags interactive buttons/icons smaller than `24x24px`.
 - **1-Click Layer Locate & Single-Layer Auto-Fix**: Jump directly to failing layers and test automatic nearest-AA color fixes.
 
-**Pro Features ($19/mo or $49 Toolkit via Creem / TryOurAITools.com):**
+**Pro Features ($69 one-time, Commercial Agency License via Creem `FG1` / TryOurAITools.com):**
 - **1-Click Batch Auto-Fix All**: Automatically repairs all failing text contrast colors and clipped fixed-width boxes across your selection.
 - **Executive Compliance Export (CSV + Printable PDF Report)**: Export full UTF-8 BOM CSV for Jira/Excel and stakeholder-ready EU EAA audit reports.
 
