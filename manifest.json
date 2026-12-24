@@ -1,0 +1,20 @@
+{
+  "name": "EAA WCAG 2.2 & DE/JA 135% Overflow Guard",
+  "id": "tryouraitools-eaa-l10n-guard",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "capabilities": [],
+  "enableProposedApi": false,
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma",
+    "figjam"
+  ],
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ],
+    "reasoning": "Runs 100% locally inside Figma with zero network requests and zero design data uploads."
+  }
+}

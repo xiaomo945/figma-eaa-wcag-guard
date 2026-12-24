@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EAA WCAG 2.2 &amp; DE/JA 135% Overflow Guard</title>
+<style>
+  :root {
+    --bg: var(--figma-color-bg, #ffffff);
+    --surface: var(--figma-color-bg-secondary, #f8fafc);
+    --border: var(--figma-color-border, #e2e8f0);
+    --ink: var(--figma-color-text, #0f172a);
+    --muted: var(--figma-color-text-secondary, #475569);
+    --emerald: #059669;
+    --emerald-hover: #047857;
+    --emerald-soft: rgba(5, 150, 105, 0.12);
+    --cobalt: #1d4ed8;
+    --cobalt-hover: #1e40af;
+    --err-bg: #fee2e2;
+    --err-fg: #991b1b;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 100vh;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 750;
+    font-size: 13px;
+    letter-spacing: -0.015em;
+  }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover { border-color: #94a3b8; }
+  .btn-primary {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: var(--emerald-hover); border-color: var(--emerald-hover); }
+  .btn-cobalt {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #ffffff;
+  }
+  .btn-cobalt:hover { background: var(--cobalt-hover); border-color: var(--cobalt-hover); }
+  .btn-sm { min-height: 28px; padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+  .btn-active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .kpi {
+    padding: 8px 6px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .kpi-val { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .kpi-lbl { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .tab.is-active { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+  .scope-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .issue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .issue-card {
+    padding: 10px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .issue-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .issue-name {
+    font-weight: 700;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .pill-error { background: var(--err-bg); color: var(--err-fg); }
+  .pill-warning { background: var(--warn-bg); color: var(--warn-fg); }
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .swatch {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    border: 1px solid rgba(15, 23, 42, 0.25);
+    vertical-align: middle;
+  }
+  .issue-reason { font-size: 11.5px; color: var(--muted); }
+  .issue-actions { display: flex; gap: 6px; margin-top: 2px; }
+  .empty-box {
+    padding: 22px 14px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .pro-panel {
+    border-radius: 12px;
+    border: 1.5px solid rgba(29, 78, 216, 0.28);
+    background: linear-gradient(155deg, rgba(239, 246, 255, 0.85) 0%, rgba(236, 253, 245, 0.85) 100%);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pro-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pro-title { font-weight: 800; font-size: 12.5px; color: #0f172a; }
+  .pro-sub { font-size: 11px; color: #334155; }
+  .pro-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .key-row { display: flex; gap: 6px; margin-top: 2px; }
+  .key-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .status-line {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--emerald);
+    min-height: 15px;
+  }
+  .footer-bar {
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>EAA &amp; L10n Guard</span>
+    </div>
+    <span id="planBadge" class="brand-badge">100% Local · Free</span>
+  </header>
+
+  <main class="scroll-body">
+    <div class="action-row">
+      <button type="button" id="btnScan" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Scan Selected Frame</span>
+      </button>
+      <button type="button" id="btnDePreview" class="btn" title="Preview 135% German text expansion on canvas">DE 135%</button>
+    </div>
+
+    <section class="kpi-grid" aria-label="Audit Summary">
+      <div class="kpi"><span id="kpiScore" class="kpi-val">--</span><span class="kpi-lbl">EAA Score</span></div>
+      <div class="kpi"><span id="kpiContrast" class="kpi-val">0</span><span class="kpi-lbl">WCAG 2.2</span></div>
+      <div class="kpi"><span id="kpiOverflow" class="kpi-val">0</span><span class="kpi-lbl">135% Clip</span></div>
+      <div class="kpi"><span id="kpiTarget" class="kpi-val">0</span><span class="kpi-lbl">&lt;24px Tap</span></div>
+    </section>
+
+    <div class="scope-bar">
+      <span id="scopeText">Select a Frame and click Scan (or scan current page)</span>
+      <span id="statusText" class="status-line"></span>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Issue Filters">
+      <button type="button" class="tab is-active" data-filter="all">All</button>
+      <button type="button" class="tab" data-filter="contrast">WCAG 2.2</button>
+      <button type="button" class="tab" data-filter="overflow">DE/JA 135%</button>
+      <button type="button" class="tab" data-filter="target">Targets</button>
+    </div>
+
+    <section id="issueList" class="issue-list" aria-live="polite">
+      <div class="empty-box">
+        <strong>Ready for EU 2027 EAA Pre-Flight</strong>
+        <p style="margin-top:4px;font-size:11.5px;">Checks WCAG 2.2 AA text contrast, 135% German/Japanese overflow clipping, and 24x24px target size strictly inside Figma RAM.</p>
+      </div>
+    </section>
+
+    <section id="proPanel" class="pro-panel" aria-label="Pro Batch Fix and Compliance Export">
+      <div class="pro-head">
+        <span class="pro-title">Batch Auto-Fix + EAA Audit CSV/PDF</span>
+        <span id="proTag" class="brand-badge" style="background:rgba(29,78,216,0.12);color:#1d4ed8;">Pro · $19/mo or $49 Kit</span>
+      </div>
+      <p class="pro-sub">Fix all failing contrast &amp; clipped text layers in 1 click, and export executive EU EAA compliance CSV &amp; printable PDF packets for client sign-off.</p>
+      <div class="pro-actions">
+        <a id="upgradeCreemBtn" class="btn btn-cobalt btn-sm" href="https://www.creem.io/product/prod_4dHUsHsq5H4NTXwuCHl3T4" target="_blank" rel="noopener noreferrer">Unlock Pro via Creem</a>
+        <a id="upgradeKitBtn" class="btn btn-sm" href="https://tryouraitools.com/kit/?utm_source=figma_eaa_plugin&utm_medium=plugin_upgrade" target="_blank" rel="noopener noreferrer">$19/mo &amp; $49 Kits</a>
+      </div>
+      <div class="key-row">
+        <input id="licenseInput" class="key-input" type="text" placeholder="Paste EAA1-... / FG1.... / BP1.... key" aria-label="Pro License Key" />
+        <button type="button" id="btnActivate" class="btn btn-sm">Activate</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-bar">
+    <button type="button" id="btnFixAll" class="btn btn-cobalt">Batch Fix All (Pro)</button>
+    <button type="button" id="btnExport" class="btn">Export CSV / PDF</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var state = {
+    pro: false,
+    tier: 'free',
+    filter: 'all',
+    dePreview: false,
+    report: null,
+  };
+
+  var btnScan = document.getElementById('btnScan');
+  var btnDePreview = document.getElementById('btnDePreview');
+  var btnFixAll = document.getElementById('btnFixAll');
+  var btnExport = document.getElementById('btnExport');
+  var btnActivate = document.getElementById('btnActivate');
+  var licenseInput = document.getElementById('licenseInput');
+  var issueList = document.getElementById('issueList');
+  var scopeText = document.getElementById('scopeText');
+  var statusText = document.getElementById('statusText');
+  var planBadge = document.getElementById('planBadge');
+  var proTag = document.getElementById('proTag');
+
+  function post(msg) {
+    parent.postMessage({ pluginMessage: msg }, '*');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function updateProUi() {
+    if (state.pro) {
+      planBadge.textContent = 'Pro Unlocked';
+      proTag.textContent = state.tier;
+      btnFixAll.textContent = 'Batch Fix All';
+      btnExport.textContent = 'Export CSV + PDF';
+    } else {
+      planBadge.textContent = '100% Local · Free';
+      proTag.textContent = 'Pro · $19/mo or $49 Kit';
+      btnFixAll.textContent = 'Batch Fix All (Pro)';
+      btnExport.textContent = 'Export CSV / PDF';
+    }
+  }
+
+  function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function csvEscape(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function buildCsv(rep) {
+    var head = ['Node ID', 'Layer Name', 'Standard', 'Severity', 'Current', 'Required', 'Reason', 'Suggested Fix'];
+    var rows = (rep.issues || []).map(function (it) {
+      return [it.nodeId, it.nodeName, it.standard, it.severity.toUpperCase(), it.currentMetric, it.threshold, it.reason, it.suggestedFix].map(csvEscape).join(',');
+    });
+    return '\uFEFF' + [head.join(',')].concat(rows).join('\r\n');
+  }
+
+  function buildPrintableReport(rep) {
+    var rows = (rep.issues || []).map(function (it) {
+      return '<tr><td>' + esc(it.nodeName) + '</td><td>' + esc(it.standard) + '</td><td>' + esc(it.severity.toUpperCase()) + '</td><td>' + esc(it.currentMetric) + '</td><td>' + esc(it.threshold) + '</td><td>' + esc(it.suggestedFix) + '</td></tr>';
+    }).join('');
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>EU EAA Compliance Audit Report</title><style>body{font-family:system-ui,sans-serif;margin:28px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left}th{background:#f8fafc}</style></head><body>'
+      + '<h1>EU EAA WCAG 2.2 AA &amp; DE/JA 135% Audit Report</h1>'
+      + '<p>Scope: ' + esc(rep.scopeName) + ' | Score: ' + esc(rep.score) + '/100 | Audited: ' + esc(rep.auditedAt) + '</p>'
+      + '<table><thead><tr><th>Layer</th><th>Standard</th><th>Severity</th><th>Current</th><th>Required</th><th>Recommended Fix</th></tr></thead><tbody>'
+      + (rows || '<tr><td colspan="6">Zero compliance issues detected.</td></tr>')
+      + '</tbody></table><p style="margin-top:18px;font-size:11px;color:#64748b;">Generated offline via TryOurAITools EAA Guard (https://tryouraitools.com/kit/). Print -> Save as PDF.</p></body></html>';
+  }
+
+  function renderIssues() {
+    var rep = state.report;
+    if (!rep) return;
+
+    document.getElementById('kpiScore').textContent = rep.score;
+    document.getElementById('kpiContrast').textContent = rep.contrastFails;
+    document.getElementById('kpiOverflow').textContent = rep.overflowFails;
+    document.getElementById('kpiTarget').textContent = rep.targetFails;
+    scopeText.textContent = rep.scopeName + ' (' + rep.scannedTextNodes + ' text)';
+
+    var list = (rep.issues || []).filter(function (it) {
+      return state.filter === 'all' || it.category === state.filter;
+    });
+
+    if (list.length === 0) {
+      issueList.innerHTML = '<div class="empty-box"><strong>Zero issues in this view</strong><p style="margin-top:4px;font-size:11.5px;">Scanned ' + esc(rep.scannedTextNodes) + ' text layers. Ready for EU 2027 EAA &amp; DE/JA localization.</p></div>';
+      return;
+    }
+
+    issueList.innerHTML = list.map(function (it) {
+      var swatchHtml = it.fgHex
+        ? '<div class="swatch-row"><span class="swatch" style="background:' + esc(it.fgHex) + '"></span><span>' + esc(it.fgHex) + ' on</span><span class="swatch" style="background:' + esc(it.bgHex) + '"></span><span>' + esc(it.bgHex) + '</span><span>&middot; ' + esc(it.currentMetric) + ' (need ' + esc(it.threshold) + ')</span></div>'
+        : '<div class="swatch-row"><span>' + esc(it.standard) + ' &middot; ' + esc(it.currentMetric) + ' vs ' + esc(it.threshold) + '</span></div>';
+
+      var fixBtn = it.autoFixable
+        ? '<button type="button" class="btn btn-primary btn-sm" data-fix-id="' + esc(it.id) + '">Fix Layer</button>'
+        : '';
+
+      return '<article class="issue-card">'
+        + '<div class="issue-top"><span class="issue-name" title="' + esc(it.nodeName) + '">' + esc(it.nodeName) + '</span><span class="pill pill-' + esc(it.severity) + '">' + esc(it.severity) + '</span></div>'
+        + swatchHtml
+        + '<div class="issue-reason">' + esc(it.reason) + '</div>'
+        + '<div class="issue-actions">'
+        + '<button type="button" class="btn btn-sm" data-focus-id="' + esc(it.nodeId) + '">Locate</button>'
+        + fixBtn
+        + '</div></article>';
+    }).join('');
+  }
+
+  btnScan.addEventListener('click', function () {
+    statusText.textContent = 'Scanning...';
+    post({ type: 'scan' });
+  });
+
+  btnDePreview.addEventListener('click', function () {
+    post({ type: 'toggle-de-preview', enable: !state.dePreview });
+  });
+
+  btnFixAll.addEventListener('click', function () {
+    if (!state.report || !state.report.issues.length) {
+      statusText.textContent = 'Run Scan first.';
+      return;
+    }
+    if (!state.pro) {
+      statusText.textContent = 'Pro key unlocks 1-click Batch Fix All.';
+      document.getElementById('proPanel').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    post({ type: 'fix-all' });
+  });
+
+  btnExport.addEventListener('click', function () {
+    if (!state.report) {
+      statusText.textContent = 'Run Scan first.';
+      return;
+    }
+    if (!state.pro) {
+      var sample = Object.assign({}, state.report, { issues: (state.report.issues || []).slice(0, 3) });
+      downloadFile('eaa-audit-sample-top3.csv', buildCsv(sample), 'text/csv;charset=utf-8');
+      statusText.textContent = 'Exported Free Top-3 sample CSV. Unlock Pro for full CSV + PDF.';
+      return;
+    }
+    downloadFile('eaa-wcag22-audit-full.csv', buildCsv(state.report), 'text/csv;charset=utf-8');
+    downloadFile('eaa-wcag22-executive-report.html', buildPrintableReport(state.report), 'text/html;charset=utf-8');
+    statusText.textContent = 'Exported full CSV + printable PDF report.';
+  });
+
+  btnActivate.addEventListener('click', function () {
+    post({ type: 'activate-license', key: licenseInput.value });
+  });
+
+  document.querySelectorAll('.tab[data-filter]').forEach(function (tb) {
+    tb.addEventListener('click', function () {
+      state.filter = tb.getAttribute('data-filter') || 'all';
+      document.querySelectorAll('.tab[data-filter]').forEach(function (x) {
+        x.classList.toggle('is-active', x === tb);
+      });
+      renderIssues();
+    });
+  });
+
+  issueList.addEventListener('click', function (e) {
+    var focusBtn = e.target.closest('[data-focus-id]');
+    if (focusBtn) {
+      post({ type: 'focus-node', nodeId: focusBtn.getAttribute('data-focus-id') });
+      return;
+    }
+    var fixBtn = e.target.closest('[data-fix-id]');
+    if (fixBtn) {
+      post({ type: 'fix-single', issueId: fixBtn.getAttribute('data-fix-id') });
+    }
+  });
+
+  window.onmessage = function (event) {
+    var msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'init-state') {
+      state.pro = Boolean(msg.pro);
+      state.tier = msg.tier || 'free';
+      updateProUi();
+    } else if (msg.type === 'scan-result') {
+      state.report = msg.report;
+      statusText.textContent = (msg.report.issues || []).length + ' findings';
+      renderIssues();
+    } else if (msg.type === 'fix-done') {
+      state.report = msg.report;
+      statusText.textContent = 'Fixed ' + msg.fixedCount + ' layer(s)';
+      renderIssues();
+    } else if (msg.type === 'de-preview-state') {
+      state.dePreview = Boolean(msg.active);
+      btnDePreview.classList.toggle('btn-active', state.dePreview);
+      btnDePreview.textContent = state.dePreview ? 'Undo DE' : 'DE 135%';
+      statusText.textContent = state.dePreview ? 'Previewing DE 135% (' + msg.count + ')' : 'Restored text';
+    } else if (msg.type === 'license-status') {
+      state.pro = Boolean(msg.pro);
+      state.tier = msg.tier || 'free';
+      statusText.textContent = msg.message || '';
+      updateProUi();
+    } else if (msg.type === 'pro-required') {
+      statusText.textContent = msg.feature + ' requires Pro key.';
+    }
+  };
+})();
+</script>
+</body>
+</html>
