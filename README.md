@@ -1,5 +1,7 @@
 # EAA WCAG 2.2 & DE/JA 135% Overflow Guard (Figma Plugin)
 
+> **Founder Quick-Start Compliance Starter Pack ($9 on Gumroad)**: Prefer 1-click templates, checklists, and pre-built audit sheets? Grab the [$9 Starter Pack on Gumroad](https://9062378722276.gumroad.com/l/2027-founder-quickstart-compliance-starter-pack) or explore zero-upload tools at [TryOurAITools](https://tryouraitools.com/kit/).
+
 1-click EU 2027 European Accessibility Act (EAA) WCAG 2.2 AA contrast audit, 135% German/Japanese text-expansion overflow detector, and WCAG 2.2 SC 2.5.8 target size checker. Runs 100% locally inside Figma (`allowedDomains: ["none"]`).
 
 ## Quick Install in Figma Desktop (2 Minutes)
