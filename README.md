@@ -20,3 +20,4 @@
 - Runs 100% offline with zero telemetry and zero external API calls (`networkAccess.allowedDomains = ["none"]`).
 - Support: `support@tryouraitools.com`
 - **Study #24 (2027 EU EAA / WCAG 2.2 DOM Accessibility Empirical Audit)**: [View Open Findings Gist](https://gist.github.com/xiaomo945/087f3f4f5aad8abdb7f1fce30136f74f) · [Zero-Upload Shopify EAA / WCAG Self-Check](https://tryouraitools.com/tools/shopify-eaa-wcag-self-check/)
+- **Live Study #24 Canonical Report (2027 EU EAA / WCAG 2.2 E-Commerce DOM Audit)**: [Read Full Canonical Report](https://tryouraitools.com/research/eu-eaa-wcag-22-ecommerce-html-audit-2027/)
